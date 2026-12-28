@@ -28,6 +28,7 @@ def parser() -> argparse.ArgumentParser:
         prog="pg-flg", description="Postgres Funky Load Generator"
     )
     argument_parser.add_argument(
+        "-s",
         "--scale",
         type=positive_int,
         required=True,
@@ -35,8 +36,9 @@ def parser() -> argparse.ArgumentParser:
     )
     argument_parser.add_argument("--jobs", type=positive_int, default=4)
     limit = argument_parser.add_mutually_exclusive_group(required=True)
-    limit.add_argument("--time", type=positive_float, help="wall-clock seconds")
+    limit.add_argument("-T", "--time", type=positive_float, help="wall-clock seconds")
     limit.add_argument(
+        "-t",
         "--transactions",
         type=positive_int,
         help="workload transactions per job",

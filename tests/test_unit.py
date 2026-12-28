@@ -40,6 +40,15 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             parser().parse_args(["--scale", "0", "--transactions", "1"])
 
+    def test_accepts_short_limit_and_scale_flags(self) -> None:
+        transaction_args = parser().parse_args(["-s", "2", "-t", "3"])
+        self.assertEqual(transaction_args.scale, 2)
+        self.assertEqual(transaction_args.transactions, 3)
+
+        time_args = parser().parse_args(["-s", "4", "-T", "5.5"])
+        self.assertEqual(time_args.scale, 4)
+        self.assertEqual(time_args.time, 5.5)
+
 
 if __name__ == "__main__":
     unittest.main()
