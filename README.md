@@ -66,6 +66,8 @@ is specified (as in pgbench).
 
 If no `--conn-str` parameter is given, a fresh PostgreSQL instance is bootstrapped in *$CWD/flg_data* folder,
 listening on port *6666* - to change the port and any other PostgreSQL settings please modify the `postgresql.conf` file.
+Pass `--clear` to stop a running local instance and delete that folder before
+starting a new cluster. This option cannot be combined with `--conn-str`.
 
 PS! Note that by default the resulting logfile at `flg_data/pg_log/postgresql.log` can
 

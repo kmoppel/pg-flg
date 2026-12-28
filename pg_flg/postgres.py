@@ -47,10 +47,54 @@ def require_tool(name: str) -> str:
     return tool
 
 
-def bootstrap(root: Path) -> PostgreSQLInstance:
+def clear_data_directory(data_dir: Path) -> None:
+    if not data_dir.exists():
+        return
+
+    pid_file = data_dir / "postmaster.pid"
+    if pid_file.exists():
+        try:
+            pid = int(pid_file.read_text().splitlines()[0])
+        except (IndexError, OSError, ValueError) as error:
+            raise PostgreSQLError(f"cannot read PostgreSQL PID from {pid_file}") from error
+        if pid <= 0:
+            raise PostgreSQLError(f"invalid PostgreSQL PID in {pid_file}: {pid}")
+
+        running = False
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            running = True
+        except OSError as error:
+            raise PostgreSQLError(
+                f"cannot determine whether PostgreSQL PID {pid} is running"
+            ) from error
+        else:
+            running = True
+
+        if running:
+            result = subprocess.run(
+                ["pg_ctl", "-D", str(data_dir), "-m", "immediate", "stop"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
+            if result.returncode != 0:
+                raise PostgreSQLError(
+                    f"failed to stop PostgreSQL PID {pid} before clearing {data_dir}"
+                )
+
+    shutil.rmtree(data_dir)
+
+
+def bootstrap(root: Path, *, clear: bool = False) -> PostgreSQLInstance:
     require_tool("initdb")
     require_tool("pg_ctl")
     data_dir = root / "flg_data"
+    if clear:
+        clear_data_directory(data_dir)
     socket_dir = data_dir / "socket"
     log_dir = data_dir / "pg_log"
     port = 6666

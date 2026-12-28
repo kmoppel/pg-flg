@@ -44,11 +44,18 @@ def parser() -> argparse.ArgumentParser:
         help="workload transactions per job",
     )
     argument_parser.add_argument("--conn-str")
+    argument_parser.add_argument(
+        "--clear",
+        action="store_true",
+        help="stop and remove the existing local flg_data directory before startup",
+    )
     argument_parser.add_argument("--verbose", action="store_true")
     return argument_parser
 
 
 def _positive_args(arguments: argparse.Namespace) -> None:
+    if arguments.clear and arguments.conn_str:
+        raise ValueError("--clear cannot be used with --conn-str")
     if arguments.scale <= 0:
         raise ValueError("--scale must be positive")
     if arguments.jobs <= 0:
@@ -72,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             conninfo = arguments.conn_str
             pgdata = None
         else:
-            instance = bootstrap(Path.cwd())
+            instance = bootstrap(Path.cwd(), clear=arguments.clear)
             conninfo = instance.conninfo
             pgdata = instance.data_dir
         initialize_database(conninfo, arguments.scale)
